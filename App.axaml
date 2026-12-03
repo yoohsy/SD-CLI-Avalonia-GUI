@@ -1,0 +1,43 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SdCliAvaloniaAmd"
+             x:Class="SdCliAvaloniaAmd.App"
+             RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <local:EmptyToBoolConverter x:Key="EmptyToBool" />
+      <local:NotEmptyToBoolConverter x:Key="NotEmptyToBool" />
+      <local:InverseBoolConverter x:Key="InverseBool" />
+
+      <SolidColorBrush x:Key="WindowBg" Color="#09090B" />
+      <SolidColorBrush x:Key="TopBarBg" Color="#0E0E11" />
+      <SolidColorBrush x:Key="CardBrush" Color="#141418" />
+      <SolidColorBrush x:Key="RaisedBrush" Color="#1B1B21" />
+      <SolidColorBrush x:Key="FieldBrush" Color="#101014" />
+      <SolidColorBrush x:Key="LineBrush" Color="#2B2B33" />
+      <SolidColorBrush x:Key="TextBrush" Color="#F4F4F6" />
+      <SolidColorBrush x:Key="SecondaryTextBrush" Color="#B4B4BF" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#777783" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#ED1C24" />
+      <SolidColorBrush x:Key="AccentLightBrush" Color="#FF5A5A" />
+      <SolidColorBrush x:Key="DarkPanelBrush" Color="#0C0C10" />
+
+      <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#FF3434" Offset="0" />
+        <GradientStop Color="#D01017" Offset="1" />
+      </LinearGradientBrush>
+
+      <RadialGradientBrush x:Key="AmbientGlow" Center="88%,2%" GradientOrigin="88%,2%" RadiusX="0.8" RadiusY="0.8">
+        <GradientStop Color="#461216" Offset="0" />
+        <GradientStop Color="#00000000" Offset="0.72" />
+      </RadialGradientBrush>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://SD-CLI-Avalonia-AMD/Themes/DarkTheme.axaml" />
+  </Application.Styles>
+
+</Application>

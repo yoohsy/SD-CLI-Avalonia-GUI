@@ -1,0 +1,796 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:SdCliAvaloniaAmd.Controls"
+        x:Class="SdCliAvaloniaAmd.MainWindow"
+        Title="SD-CLI Avalonia AMD · Local Generator"
+        Width="1280"
+        Height="800"
+        MinWidth="1100"
+        MinHeight="700"
+        WindowDecorations="None"
+        CanResize="True"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBg}"
+        Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True"
+        Icon="/Assets/icon.png">
+
+  <Grid>
+    <Grid RowDefinitions="64,*,34">
+
+      <Border Grid.RowSpan="3" Background="{DynamicResource AmbientGlow}" IsHitTestVisible="False" />
+
+      <!-- ===================== Шапка ===================== -->
+      <Grid Grid.Row="0"
+            Background="{DynamicResource TopBarBg}"
+            PointerPressed="TitleBar_PointerPressed">
+
+        <Border Width="34" Height="34" CornerRadius="9"
+                Background="{DynamicResource AccentGradient}"
+                Margin="18,0,0,0" HorizontalAlignment="Left">
+          <Path Data="M12,2 L22,7 L22,17 L12,22 L2,17 L2,7 Z M12,7 L7,9.5 L7,14.5 L12,17 L17,14.5 L17,9.5 Z"
+                Fill="White" Stretch="Uniform" Width="18" Height="18" />
+        </Border>
+
+        <StackPanel Margin="62,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+          <TextBlock Text="SD-CLI Avalonia AMD" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" />
+          <TextBlock Text="LOCAL IMAGE / VIDEO GENERATOR  ·  STABLE-DIFFUSION.CPP / AMD VULKAN"
+                     FontSize="9" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,0" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Button Content="ФОТО" Command="{Binding SelectPhotoModeCommand}"
+                  Classes="mode" Classes.active="{Binding IsPhotoMode}" />
+          <Button Content="ВИДЕО" Command="{Binding SelectVideoModeCommand}"
+                  Classes="mode" Classes.active="{Binding IsVideoMode}" Margin="6,0,0,0" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
+          <Button Classes="icon" Click="Minimize_Click" ToolTip.Tip="Свернуть">
+            <Path Data="M2,9 L18,9 L18,11 L2,11 Z" Fill="{DynamicResource SecondaryTextBrush}"
+                  Stretch="Uniform" Width="13" Height="13" />
+          </Button>
+          <Button Classes="icon" Click="Maximize_Click" ToolTip.Tip="Развернуть">
+            <Path Name="MaxIcon"
+                  Data="M3,3 L17,3 L17,17 L3,17 Z M5,5 L5,15 L15,15 L15,5 Z"
+                  Fill="{DynamicResource SecondaryTextBrush}" Stretch="Uniform" Width="13" Height="13" />
+          </Button>
+          <Button Classes="icon" Click="Close_Click" ToolTip.Tip="Закрыть">
+            <Path Data="M3,3 L5,3 L10,8 L15,3 L17,3 L17,5 L12,10 L17,15 L17,17 L15,17 L10,12 L5,17 L3,17 L3,15 L8,10 L3,5 Z"
+                  Fill="{DynamicResource SecondaryTextBrush}" Stretch="Uniform" Width="13" Height="13" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- ===================== Контент ===================== -->
+      <Grid Grid.Row="1">
+
+        <!-- Фото -->
+        <Grid Margin="18,12,18,12" IsVisible="{Binding IsPhotoMode}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="252" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="340" />
+          </Grid.ColumnDefinitions>
+
+          <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,6,0">
+
+              <Border Classes="card" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver"
+                      DragDrop.Drop="ModelDrop">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="МОДЕЛЬ" Classes="section" VerticalAlignment="Center" />
+                    <Button Content="Выбрать" Classes="ghost" Command="{Binding BrowseModelCommand}"
+                            FontSize="11" Padding="9,5" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBlock Text="{Binding ModelPath}" Classes="value" Margin="0,10,0,0"
+                             ToolTip.Tip="{Binding ModelPath}"
+                             IsVisible="{Binding ModelPath, Converter={StaticResource NotEmptyToBool}}" />
+                  <TextBlock Text="Модель не выбрана" Margin="0,10,0,0"
+                             Foreground="{DynamicResource AccentLightBrush}" FontSize="12"
+                             IsVisible="{Binding ModelPath, Converter={StaticResource EmptyToBool}}" />
+                  <TextBlock Text=".gguf / .safetensors · можно перетащить файл"
+                             Classes="hint" Margin="0,5,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver"
+                      DragDrop.Drop="LoraDrop">
+                <StackPanel>
+                  <TextBlock Text="LORA" Classes="section" />
+                  <CheckBox Content="Использовать LoRA" Classes="toggle"
+                            IsChecked="{Binding UseLora}" Margin="0,11,0,0" />
+                  <StackPanel Margin="0,10,0,0" IsEnabled="{Binding UseLora}">
+                    <Grid>
+                      <Button Content="Выбрать" Classes="ghost" Command="{Binding BrowseLoraCommand}"
+                              FontSize="11" Padding="9,5" HorizontalAlignment="Right" />
+                      <TextBlock Text="{Binding LoraPath}" Classes="value" Width="145"
+                                 HorizontalAlignment="Left" VerticalAlignment="Center"
+                                 ToolTip.Tip="{Binding LoraPath}"
+                                 IsVisible="{Binding LoraPath, Converter={StaticResource NotEmptyToBool}}" />
+                      <TextBlock Text="Файл не выбран" Foreground="{DynamicResource MutedBrush}"
+                                 FontSize="12" VerticalAlignment="Center"
+                                 IsVisible="{Binding LoraPath, Converter={StaticResource EmptyToBool}}" />
+                    </Grid>
+                    <TextBlock Text="Вес LoRA" Classes="hint" Margin="0,10,0,4" />
+                    <controls:NumericStepper Value="{Binding LoraWeight}"
+                                             Minimum="0.05" Maximum="1.5" Step="0.05" Decimals="2"
+                                             Height="30" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver"
+                      DragDrop.Drop="VaeDrop">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="VAE · SDXL" Classes="section" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                      <Button Content="Выбрать" Classes="ghost" Command="{Binding BrowseVaeCommand}"
+                              FontSize="11" Padding="9,5" />
+                      <Button Content="×" Classes="ghost" Command="{Binding ClearVaeCommand}"
+                              FontSize="13" Padding="7,2" Margin="4,0,0,0" ToolTip.Tip="Убрать VAE"
+                              IsVisible="{Binding VaePath, Converter={StaticResource NotEmptyToBool}}" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Text="{Binding VaePath}" Classes="value" Margin="0,10,0,0"
+                             ToolTip.Tip="{Binding VaePath}"
+                             IsVisible="{Binding VaePath, Converter={StaticResource NotEmptyToBool}}" />
+                  <TextBlock Text="Встроенный VAE" Foreground="{DynamicResource MutedBrush}"
+                             FontSize="12" Margin="0,10,0,0"
+                             IsVisible="{Binding VaePath, Converter={StaticResource EmptyToBool}}" />
+                  <TextBlock Text="отдельный VAE нужен для квантованных SDXL"
+                             Classes="hint" Margin="0,5,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver"
+                      DragDrop.Drop="InitImageDrop">
+                <StackPanel>
+                  <TextBlock Text="ИСХОДНИК (IMG2IMG)" Classes="section" />
+                  <TextBlock Text="-i / --strength · можно перетащить" Classes="hint" Margin="0,4,0,0" />
+                  <Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto,Auto">
+                    <TextBlock Text="{Binding InitImagePath}" Classes="value" VerticalAlignment="Center"
+                               ToolTip.Tip="{Binding InitImagePath}"
+                               IsVisible="{Binding InitImagePath, Converter={StaticResource NotEmptyToBool}}" />
+                    <TextBlock Text="Изображение не выбрано" Foreground="{DynamicResource MutedBrush}"
+                               FontSize="12" VerticalAlignment="Center"
+                               IsVisible="{Binding InitImagePath, Converter={StaticResource EmptyToBool}}" />
+                    <Button Grid.Column="1" Content="Выбрать" Classes="ghost"
+                            Command="{Binding BrowseInitImageCommand}" FontSize="10" Padding="7,4" Margin="0,0,4,0" />
+                    <Button Grid.Column="2" Content="×" Classes="ghost"
+                            Command="{Binding ClearInitImageCommand}" FontSize="13" Padding="7,2"
+                            ToolTip.Tip="Убрать исходник"
+                            IsVisible="{Binding InitImagePath, Converter={StaticResource NotEmptyToBool}}" />
+                  </Grid>
+                  <TextBlock Text="Сила" Classes="hint" Margin="0,10,0,4" />
+                  <controls:NumericStepper Value="{Binding InitImageStrength}"
+                                           Minimum="0.05" Maximum="1" Step="0.05" Decimals="2" Height="30" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver"
+                      DragDrop.Drop="OutputDrop">
+                <StackPanel>
+                  <TextBlock Text="ПАПКА СОХРАНЕНИЯ" Classes="section" />
+                  <Grid Margin="0,10,0,0">
+                    <Button Content="Выбрать" Classes="ghost" Command="{Binding BrowseOutputCommand}"
+                            FontSize="11" Padding="9,5" HorizontalAlignment="Right" />
+                    <TextBlock Text="{Binding OutputDirectory}" Classes="value" Width="145"
+                               HorizontalAlignment="Left" VerticalAlignment="Center"
+                               ToolTip.Tip="{Binding OutputDirectory}"
+                               IsVisible="{Binding OutputDirectory, Converter={StaticResource NotEmptyToBool}}" />
+                    <TextBlock Text="Папка не выбрана" Foreground="{DynamicResource AccentLightBrush}"
+                               FontSize="12" VerticalAlignment="Center"
+                               IsVisible="{Binding OutputDirectory, Converter={StaticResource EmptyToBool}}" />
+                  </Grid>
+                  <Button Content="Открыть папку" Classes="ghost" Command="{Binding OpenOutputCommand}"
+                          FontSize="11" Padding="9,5" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+              </Border>
+
+            </StackPanel>
+          </ScrollViewer>
+
+          <ScrollViewer Grid.Column="1" Margin="14,0,14,0"
+                        VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,6,0">
+
+              <Border Classes="card">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="ПОЗИТИВНЫЙ ПРОМПТ" Classes="section" />
+                    <TextBlock Text="основное описание" Classes="hint" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBox Text="{Binding Prompt}" PlaceholderText="Красивый пейзаж, мягкий свет, высокая детализация..."
+                           AcceptsReturn="True" TextWrapping="Wrap" Height="72" Margin="0,10,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="НЕГАТИВНЫЙ ПРОМПТ" Classes="section" />
+                    <TextBlock Text="что исключить" Classes="hint" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBox Text="{Binding NegativePrompt}" PlaceholderText="blur, low quality, artifacts..."
+                           TextWrapping="Wrap" Height="48" Margin="0,10,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="ПОЗА / ДЕТАЛИ" Classes="section" />
+                    <TextBlock Text="добавляется к промпту" Classes="hint" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBox Text="{Binding Pose}" PlaceholderText="standing, full body, dynamic pose..."
+                           AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                           Height="56" Margin="0,10,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Text="ПАРАМЕТРЫ" Classes="section" />
+                  <Grid Margin="0,12,0,0" ColumnDefinitions="*,*,*"
+                        RowDefinitions="18,30,12,18,30,Auto">
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Шаги" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="CFG" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Ширина" Classes="hint"
+                               VerticalAlignment="Center" />
+
+                    <controls:NumericStepper Grid.Row="1" Grid.Column="0" Value="{Binding Steps}"
+                                             Minimum="1" Maximum="50" Step="1" Margin="0,0,10,0" />
+                    <controls:NumericStepper Grid.Row="1" Grid.Column="1" Value="{Binding Cfg}"
+                                             Minimum="1" Maximum="20" Step="0.5" Decimals="1" Margin="0,0,10,0" />
+                    <controls:NumericStepper Grid.Row="1" Grid.Column="2" Value="{Binding Width}"
+                                             Minimum="512" Maximum="2048" Step="64" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Высота" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Сид" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="3" Grid.Column="2" Text="Сэмплинг" Classes="hint"
+                               VerticalAlignment="Center" />
+
+                    <controls:NumericStepper Grid.Row="4" Grid.Column="0" Value="{Binding Height}"
+                                             Minimum="512" Maximum="2048" Step="64" Margin="0,0,10,0" />
+                    <Grid Grid.Row="4" Grid.Column="1" Margin="0,0,10,0">
+                      <controls:NumericStepper Value="{Binding Seed}" Minimum="1" Maximum="1000000000"
+                                               Step="1" IsEnabled="{Binding RandomSeed, Converter={StaticResource InverseBool}}" />
+                      <TextBlock Text="-1" Foreground="{DynamicResource AccentLightBrush}" FontSize="13"
+                                 FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsHitTestVisible="False"
+                                 IsVisible="{Binding RandomSeed}" />
+                    </Grid>
+                    <Border Grid.Row="4" Grid.Column="2" Background="{DynamicResource FieldBrush}"
+                            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8">
+                      <TextBlock Text="DPM++ 2M" Foreground="{DynamicResource SecondaryTextBrush}"
+                                 FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+
+                    <CheckBox Grid.Row="5" Grid.Column="1" Content="Случайный" Classes="small"
+                              IsChecked="{Binding RandomSeed}" Margin="0,5,10,0" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Grid Margin="0,12,0,0" ColumnDefinitions="*,120">
+                <Button Grid.Column="0" Classes="primary" Command="{Binding GenerateCommand}"
+                        HorizontalAlignment="Stretch" Height="58" FontSize="14">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Data="M13,2 L3,14 L10,14 L9,22 L19,10 L12,10 Z" Fill="White"
+                          Stretch="Uniform" Width="17" Height="17" />
+                    <TextBlock Text="СГЕНЕРИРОВАТЬ" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="ghost" Content="СТОП" Command="{Binding CancelCommand}"
+                        HorizontalAlignment="Stretch" IsEnabled="{Binding IsGenerating}" Height="58" Margin="10,0,0,0" />
+              </Grid>
+
+              <Expander Header="ЛОГ ВЫПОЛНЕНИЯ" Background="Transparent" BorderBrush="{DynamicResource LineBrush}"
+                        Margin="0,10,0,0">
+                <ListBox Classes="log" ItemsSource="{Binding LogLines}" Height="120" Margin="0,6,0,0" />
+              </Expander>
+
+            </StackPanel>
+          </ScrollViewer>
+
+          <Grid Grid.Column="2" RowDefinitions="*,252">
+
+            <Border Grid.Row="0" Classes="card" Margin="0,0,0,12">
+              <Grid RowDefinitions="Auto,*">
+                <Grid>
+                  <TextBlock Text="РЕЗУЛЬТАТ" Classes="section" />
+                  <TextBlock Text="предпросмотр" Classes="hint" HorizontalAlignment="Right" />
+                </Grid>
+                <Border Grid.Row="1" Margin="0,10,0,0" Background="{DynamicResource DarkPanelBrush}"
+                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                        CornerRadius="10" ClipToBounds="True">
+                  <Grid>
+                    <Image Source="{Binding PreviewImage}" Stretch="Uniform"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                IsHitTestVisible="False"
+                                IsVisible="{Binding HasPreview, Converter={StaticResource InverseBool}}">
+                      <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M8.5,13.5 L11,16.5 L14.5,12 L19,18 H5 L8.5,13.5 Z M8,9 A1.5,1.5 0 1,1 11,9 A1.5,1.5 0 1,1 8,9 Z"
+                            Fill="{DynamicResource MutedBrush}" Stretch="Uniform" Width="46" Height="46"
+                            HorizontalAlignment="Center" />
+                      <TextBlock Text="Здесь появится результат" Foreground="{DynamicResource MutedBrush}"
+                                 FontSize="12" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                IsHitTestVisible="False" IsVisible="{Binding IsGenerating}">
+                      <Ellipse Classes="spinner" Width="42" Height="42"
+                               Stroke="{DynamicResource AccentBrush}" StrokeThickness="3" StrokeDashArray="4,3" />
+                      <TextBlock Text="Генерация..." Foreground="{DynamicResource AccentLightBrush}"
+                                 FontSize="12" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Classes="card">
+              <Grid RowDefinitions="Auto,*">
+                <Grid>
+                  <TextBlock Text="ИСТОРИЯ" Classes="section" />
+                  <TextBlock Text="двойной клик — открыть" Classes="hint" HorizontalAlignment="Right" />
+                </Grid>
+                <ListBox Grid.Row="1" Classes="history" ItemsSource="{Binding History}"
+                         Margin="0,10,0,0" DoubleTapped="HistoryList_DoubleTapped">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="52,*,26">
+                        <Border Width="52" Height="42" CornerRadius="6"
+                                Background="{DynamicResource FieldBrush}" ClipToBounds="True">
+                          <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrush}"
+                                     FontSize="12" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource MutedBrush}"
+                                     FontSize="10" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="icon" Width="26" Height="26"
+                                Command="{Binding $parent[Window].DataContext.RemoveHistoryCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="Убрать из истории">
+                          <Path Data="M3,3 L5,3 L10,8 L15,3 L17,3 L17,5 L12,10 L17,15 L17,17 L15,17 L10,12 L5,17 L3,17 L3,15 L8,10 L3,5 Z"
+                                Fill="{DynamicResource MutedBrush}" Stretch="Uniform" Width="9" Height="9" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- Видео -->
+        <Grid Margin="18,12,18,12" IsVisible="{Binding IsVideoMode}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="252" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="340" />
+          </Grid.ColumnDefinitions>
+
+          <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,6,0">
+
+              <Border Classes="card" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver" DragDrop.Drop="VideoModelDrop">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="МОДЕЛЬ · DIFFUSION" Classes="section" VerticalAlignment="Center" />
+                    <Button Content="Выбрать" Classes="ghost" Command="{Binding BrowseVideoModelCommand}"
+                            FontSize="11" Padding="9,5" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBlock Text="{Binding VideoModelPath}" Classes="value" Margin="0,10,0,0"
+                             ToolTip.Tip="{Binding VideoModelPath}"
+                             IsVisible="{Binding VideoModelPath, Converter={StaticResource NotEmptyToBool}}" />
+                  <TextBlock Text="Модель не выбрана" Margin="0,10,0,0"
+                             Foreground="{DynamicResource AccentLightBrush}" FontSize="12"
+                             IsVisible="{Binding VideoModelPath, Converter={StaticResource EmptyToBool}}" />
+                  <TextBlock Text=".gguf / .safetensors · можно перетащить"
+                             Classes="hint" Margin="0,5,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver" DragDrop.Drop="VideoEncoderDrop">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="ТЕКСТ ЕНКОДЕР · T5XXL" Classes="section" VerticalAlignment="Center" />
+                    <Button Content="Выбрать" Classes="ghost" Command="{Binding BrowseVideoEncoderCommand}"
+                            FontSize="11" Padding="9,5" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBlock Text="{Binding VideoTextEncoderPath}" Classes="value" Margin="0,10,0,0"
+                             ToolTip.Tip="{Binding VideoTextEncoderPath}"
+                             IsVisible="{Binding VideoTextEncoderPath, Converter={StaticResource NotEmptyToBool}}" />
+                  <TextBlock Text="Не обязательно" Margin="0,10,0,0"
+                             Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                             IsVisible="{Binding VideoTextEncoderPath, Converter={StaticResource EmptyToBool}}" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver" DragDrop.Drop="VideoVaeDrop">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="VAE" Classes="section" VerticalAlignment="Center" />
+                    <Button Content="Выбрать" Classes="ghost" Command="{Binding BrowseVideoVaeCommand}"
+                            FontSize="11" Padding="9,5" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBlock Text="{Binding VideoVaePath}" Classes="value" Margin="0,10,0,0"
+                             ToolTip.Tip="{Binding VideoVaePath}"
+                             IsVisible="{Binding VideoVaePath, Converter={StaticResource NotEmptyToBool}}" />
+                  <TextBlock Text="Не обязательно" Margin="0,10,0,0"
+                             Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                             IsVisible="{Binding VideoVaePath, Converter={StaticResource EmptyToBool}}" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Text="ИСХОДНИК (ПРИ НАДОБНОСТИ)" Classes="section" />
+                  <TextBlock Text="-i / --end-img · можно перетащить" Classes="hint" Margin="0,4,0,0" />
+
+                  <Grid Margin="0,10,0,0" ColumnDefinitions="*,Auto" DragDrop.AllowDrop="True"
+                        DragDrop.DragOver="DropTarget_DragOver" DragDrop.Drop="VideoInitImageDrop">
+                    <TextBlock Text="{Binding VideoInitImagePath}" Classes="value" VerticalAlignment="Center"
+                               ToolTip.Tip="{Binding VideoInitImagePath}"
+                               IsVisible="{Binding VideoInitImagePath, Converter={StaticResource NotEmptyToBool}}" />
+                    <TextBlock Text="Начальный кадр" Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding VideoInitImagePath, Converter={StaticResource EmptyToBool}}" />
+                    <Button Grid.Column="1" Content="Выбрать" Classes="ghost"
+                            Command="{Binding BrowseVideoInitImageCommand}" FontSize="10" Padding="7,4" />
+                  </Grid>
+
+                  <Grid Margin="0,8,0,0" ColumnDefinitions="*,Auto" DragDrop.AllowDrop="True"
+                        DragDrop.DragOver="DropTarget_DragOver" DragDrop.Drop="VideoEndImageDrop">
+                    <TextBlock Text="{Binding VideoEndImagePath}" Classes="value" VerticalAlignment="Center"
+                               ToolTip.Tip="{Binding VideoEndImagePath}"
+                               IsVisible="{Binding VideoEndImagePath, Converter={StaticResource NotEmptyToBool}}" />
+                    <TextBlock Text="Конечный кадр" Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding VideoEndImagePath, Converter={StaticResource EmptyToBool}}" />
+                    <Button Grid.Column="1" Content="Выбрать" Classes="ghost"
+                            Command="{Binding BrowseVideoEndImageCommand}" FontSize="10" Padding="7,4" />
+                  </Grid>
+
+                  <Grid Margin="0,8,0,0" ColumnDefinitions="*,Auto" DragDrop.AllowDrop="True"
+                        DragDrop.DragOver="DropTarget_DragOver" DragDrop.Drop="VideoClipVisionDrop">
+                    <TextBlock Text="{Binding VideoClipVisionPath}" Classes="value" VerticalAlignment="Center"
+                               ToolTip.Tip="{Binding VideoClipVisionPath}"
+                               IsVisible="{Binding VideoClipVisionPath, Converter={StaticResource NotEmptyToBool}}" />
+                    <TextBlock Text="Clip Vision (для I2V)" Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding VideoClipVisionPath, Converter={StaticResource EmptyToBool}}" />
+                    <Button Grid.Column="1" Content="Выбрать" Classes="ghost"
+                            Command="{Binding BrowseVideoClipVisionCommand}" FontSize="10" Padding="7,4" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0" DragDrop.AllowDrop="True"
+                      DragDrop.DragOver="DropTarget_DragOver" DragDrop.Drop="VideoOutputDrop">
+                <StackPanel>
+                  <TextBlock Text="ПАПКА СОХРАНЕНИЯ" Classes="section" />
+                  <Grid Margin="0,10,0,0">
+                    <Button Content="Выбрать" Classes="ghost" Command="{Binding BrowseVideoOutputCommand}"
+                            FontSize="11" Padding="9,5" HorizontalAlignment="Right" />
+                    <TextBlock Text="{Binding VideoOutputDirectory}" Classes="value" Width="145"
+                               HorizontalAlignment="Left" VerticalAlignment="Center"
+                               ToolTip.Tip="{Binding VideoOutputDirectory}"
+                               IsVisible="{Binding VideoOutputDirectory, Converter={StaticResource NotEmptyToBool}}" />
+                    <TextBlock Text="Папка не выбрана" Foreground="{DynamicResource AccentLightBrush}"
+                               FontSize="12" VerticalAlignment="Center"
+                               IsVisible="{Binding VideoOutputDirectory, Converter={StaticResource EmptyToBool}}" />
+                  </Grid>
+                  <Button Content="Открыть папку" Classes="ghost" Command="{Binding OpenVideoOutputCommand}"
+                          FontSize="11" Padding="9,5" HorizontalAlignment="Left" Margin="0,10,0,0" />
+                </StackPanel>
+              </Border>
+
+            </StackPanel>
+          </ScrollViewer>
+
+          <ScrollViewer Grid.Column="1" Margin="14,0,14,0"
+                        VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,6,0">
+
+              <Border Classes="card">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="ПОЗИТИВНЫЙ ПРОМПТ" Classes="section" />
+                    <TextBlock Text="основное описание" Classes="hint" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBox Text="{Binding VideoPrompt}" PlaceholderText="Видео с плавным движением, мягкий свет, высокая детализация..."
+                           AcceptsReturn="True" TextWrapping="Wrap" Height="72" Margin="0,10,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0">
+                <StackPanel>
+                  <Grid>
+                    <TextBlock Text="НЕГАТИВНЫЙ ПРОМПТ" Classes="section" />
+                    <TextBlock Text="что исключить" Classes="hint" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBox Text="{Binding VideoNegativePrompt}" PlaceholderText="blur, low quality, artifacts..."
+                           TextWrapping="Wrap" Height="48" Margin="0,10,0,0" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Text="ПАРАМЕТРЫ ВИДЕО" Classes="section" />
+                  <Grid Margin="0,12,0,0" ColumnDefinitions="*,*,*"
+                        RowDefinitions="18,30,12,18,30,12,18,30">
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Шаги" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="CFG" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="0" Grid.Column="2" Text="Ширина" Classes="hint"
+                               VerticalAlignment="Center" />
+
+                    <controls:NumericStepper Grid.Row="1" Grid.Column="0" Value="{Binding VideoSteps}"
+                                             Minimum="1" Maximum="50" Step="1" Margin="0,0,10,0" />
+                    <controls:NumericStepper Grid.Row="1" Grid.Column="1" Value="{Binding VideoCfg}"
+                                             Minimum="1" Maximum="20" Step="0.5" Decimals="1" Margin="0,0,10,0" />
+                    <controls:NumericStepper Grid.Row="1" Grid.Column="2" Value="{Binding VideoWidth}"
+                                             Minimum="256" Maximum="2048" Step="64" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Высота" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Кадры" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="3" Grid.Column="2" Text="FPS" Classes="hint"
+                               VerticalAlignment="Center" />
+
+                    <controls:NumericStepper Grid.Row="4" Grid.Column="0" Value="{Binding VideoHeight}"
+                                             Minimum="256" Maximum="2048" Step="64" Margin="0,0,10,0" />
+                    <controls:NumericStepper Grid.Row="4" Grid.Column="1" Value="{Binding VideoFrames}"
+                                             Minimum="1" Maximum="300" Step="1" Margin="0,0,10,0" />
+                    <controls:NumericStepper Grid.Row="4" Grid.Column="2" Value="{Binding VideoFps}"
+                                             Minimum="1" Maximum="60" Step="1" />
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Сид" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <TextBlock Grid.Row="6" Grid.Column="1" Text="Сэмплинг" Classes="hint"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+
+                    <Grid Grid.Row="7" Grid.Column="0" Margin="0,0,10,0">
+                      <controls:NumericStepper Value="{Binding VideoSeed}" Minimum="1" Maximum="1000000000"
+                                               Step="1" IsEnabled="{Binding VideoRandomSeed, Converter={StaticResource InverseBool}}" />
+                      <TextBlock Text="-1" Foreground="{DynamicResource AccentLightBrush}" FontSize="13"
+                                 FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 IsHitTestVisible="False" IsVisible="{Binding VideoRandomSeed}" />
+                    </Grid>
+                    <CheckBox Grid.Row="7" Grid.Column="1" Content="Случайный" Classes="small"
+                              IsChecked="{Binding VideoRandomSeed}" Margin="0,0,10,0" />
+                    <Border Grid.Row="7" Grid.Column="2" Background="{DynamicResource FieldBrush}"
+                            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8">
+                      <TextBlock Text="DPM++ 2M" Foreground="{DynamicResource SecondaryTextBrush}"
+                                 FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Grid Margin="0,12,0,0" ColumnDefinitions="*,120">
+                <Button Grid.Column="0" Classes="primary" Command="{Binding GenerateVideoCommand}"
+                        HorizontalAlignment="Stretch" Height="58" FontSize="14">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Data="M13,2 L3,14 L10,14 L9,22 L19,10 L12,10 Z" Fill="White"
+                          Stretch="Uniform" Width="17" Height="17" />
+                    <TextBlock Text="СГЕНЕРИРОВАТЬ ВИДЕО" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Classes="ghost" Content="СТОП" Command="{Binding CancelCommand}"
+                        HorizontalAlignment="Stretch" IsEnabled="{Binding IsGenerating}" Height="58" Margin="10,0,0,0" />
+              </Grid>
+
+              <Expander Header="ЛОГ ВЫПОЛНЕНИЯ" Background="Transparent" BorderBrush="{DynamicResource LineBrush}"
+                        Margin="0,10,0,0">
+                <ListBox Classes="log" ItemsSource="{Binding LogLines}" Height="120" Margin="0,6,0,0" />
+              </Expander>
+
+            </StackPanel>
+          </ScrollViewer>
+
+          <Grid Grid.Column="2" RowDefinitions="*,252">
+
+            <Border Grid.Row="0" Classes="card" Margin="0,0,0,12">
+              <Grid RowDefinitions="Auto,*">
+                <Grid>
+                  <TextBlock Text="РЕЗУЛЬТАТ" Classes="section" />
+                  <TextBlock Text="последний кадр" Classes="hint" HorizontalAlignment="Right" />
+                </Grid>
+                <Border Grid.Row="1" Margin="0,10,0,0" Background="{DynamicResource DarkPanelBrush}"
+                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                        CornerRadius="10" ClipToBounds="True">
+                  <Grid>
+                    <Image Source="{Binding PreviewImage}" Stretch="Uniform"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                IsHitTestVisible="False"
+                                IsVisible="{Binding HasPreview, Converter={StaticResource InverseBool}}">
+                      <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M8.5,13.5 L11,16.5 L14.5,12 L19,18 H5 L8.5,13.5 Z M8,9 A1.5,1.5 0 1,1 11,9 A1.5,1.5 0 1,1 8,9 Z"
+                            Fill="{DynamicResource MutedBrush}" Stretch="Uniform" Width="46" Height="46"
+                            HorizontalAlignment="Center" />
+                      <TextBlock Text="Здесь появится кадр видео" Foreground="{DynamicResource MutedBrush}"
+                                 FontSize="12" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                IsHitTestVisible="False" IsVisible="{Binding IsGenerating}">
+                      <Ellipse Classes="spinner" Width="42" Height="42"
+                               Stroke="{DynamicResource AccentBrush}" StrokeThickness="3" StrokeDashArray="4,3" />
+                      <TextBlock Text="Генерация видео..." Foreground="{DynamicResource AccentLightBrush}"
+                                 FontSize="12" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Classes="card">
+              <Grid RowDefinitions="Auto,*">
+                <Grid>
+                  <TextBlock Text="ИСТОРИЯ" Classes="section" />
+                  <TextBlock Text="двойной клик — открыть" Classes="hint" HorizontalAlignment="Right" />
+                </Grid>
+                <ListBox Grid.Row="1" Classes="history" ItemsSource="{Binding History}"
+                         Margin="0,10,0,0" DoubleTapped="HistoryList_DoubleTapped">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <Grid ColumnDefinitions="52,*,26">
+                        <Border Width="52" Height="42" CornerRadius="6"
+                                Background="{DynamicResource FieldBrush}" ClipToBounds="True">
+                          <Grid>
+                            <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                            <Path Data="M10,3 L10,19 L19,11 Z" Fill="{DynamicResource AccentLightBrush}"
+                                  Stretch="Uniform" Width="14" Height="14"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  IsVisible="{Binding IsVideo}" />
+                          </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextBrush}"
+                                     FontSize="12" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource MutedBrush}"
+                                     FontSize="10" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="icon" Width="26" Height="26"
+                                Command="{Binding $parent[Window].DataContext.RemoveHistoryCommand}"
+                                CommandParameter="{Binding}" ToolTip.Tip="Убрать из истории">
+                          <Path Data="M3,3 L5,3 L10,8 L15,3 L17,3 L17,5 L12,10 L17,15 L17,17 L15,17 L10,12 L5,17 L3,17 L3,15 L8,10 L3,5 Z"
+                                Fill="{DynamicResource MutedBrush}" Stretch="Uniform" Width="9" Height="9" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- Выбор режима при старте -->
+        <Border Grid.Row="1" ZIndex="5" Background="#E509090B"
+                IsVisible="{Binding IsModeSelectionVisible}">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="720">
+            <TextBlock Text="ВЫБЕРИТЕ РЕЖИМ" Foreground="{DynamicResource TextBrush}"
+                       FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
+            <TextBlock Text="Генерация изображений или видео на одном движке"
+                       Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                       HorizontalAlignment="Center" Margin="0,8,0,0" />
+
+            <Grid Margin="0,30,0,0" ColumnDefinitions="*,*">
+              <Border Classes="modeCard" Classes.active="{Binding IsPhotoMode}" Height="218" Margin="0,0,10,0">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                  <Border Width="46" Height="46" CornerRadius="12" HorizontalAlignment="Left"
+                          Background="{DynamicResource AccentGradient}">
+                    <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M8.5,13.5 L11,16.5 L14.5,12 L19,18 H5 L8.5,13.5 Z M8,9 A1.5,1.5 0 1,1 11,9 A1.5,1.5 0 1,1 8,9 Z"
+                          Fill="White" Stretch="Uniform" Width="24" Height="24" />
+                  </Border>
+                  <TextBlock Grid.Row="1" Text="ГЕНЕРАЦИЯ ФОТО" Foreground="{DynamicResource TextBrush}"
+                             FontSize="17" FontWeight="Bold" Margin="0,16,0,0" />
+                  <TextBlock Grid.Row="2" Text="Картинки: модель, LoRA, промпты и параметры сэмплирования."
+                             Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12"
+                             TextWrapping="Wrap" Margin="0,8,0,0" />
+                  <Grid Grid.Row="3">
+                    <Button Content="ВЫБРАТЬ" Classes="primary" Command="{Binding SelectPhotoModeCommand}"
+                            HorizontalAlignment="Left" Padding="18,8" />
+                    <TextBlock Text="последний режим" Foreground="{DynamicResource AccentLightBrush}"
+                               FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               IsVisible="{Binding IsPhotoMode}" />
+                  </Grid>
+                </Grid>
+              </Border>
+
+              <Border Grid.Column="1" Classes="modeCard" Classes.active="{Binding IsVideoMode}"
+                      Height="218" Margin="10,0,0,0">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                  <Border Width="46" Height="46" CornerRadius="12" HorizontalAlignment="Left"
+                          Background="{DynamicResource AccentGradient}">
+                    <Path Data="M3,5 H15 V19 H3 Z M17,8 L22,5 V19 L17,16 Z"
+                          Fill="White" Stretch="Uniform" Width="24" Height="24" />
+                  </Border>
+                  <TextBlock Grid.Row="1" Text="ГЕНЕРАЦИЯ ВИДЕО" Foreground="{DynamicResource TextBrush}"
+                             FontSize="17" FontWeight="Bold" Margin="0,16,0,0" />
+                  <TextBlock Grid.Row="2" Text="Видео: отдельные модель, текст енкодер и VAE, кадры и FPS."
+                             Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12"
+                             TextWrapping="Wrap" Margin="0,8,0,0" />
+                  <Grid Grid.Row="3">
+                    <Button Content="ВЫБРАТЬ" Classes="primary" Command="{Binding SelectVideoModeCommand}"
+                            HorizontalAlignment="Left" Padding="18,8" />
+                    <TextBlock Text="последний режим" Foreground="{DynamicResource AccentLightBrush}"
+                               FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center"
+                               IsVisible="{Binding IsVideoMode}" />
+                  </Grid>
+                </Grid>
+              </Border>
+            </Grid>
+
+            <Button Content="ПРОДОЛЖИТЬ С ПОСЛЕДНЕГО РЕЖИМА" Classes="ghost"
+                    Command="{Binding ContinueCommand}" Width="300" Height="42" Margin="0,24,0,0"
+                    HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+
+      </Grid>
+
+      <!-- ===================== Статус-бар ===================== -->
+      <Border Grid.Row="2" Background="{DynamicResource TopBarBg}"
+              BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="18,0">
+        <Grid>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Status}" Foreground="{DynamicResource TextBrush}" FontSize="11"
+                       Margin="9,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Text="{Binding EngineText}" Foreground="{DynamicResource MutedBrush}" FontSize="10"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding LastLog}" Foreground="{DynamicResource MutedBrush}" FontSize="10"
+                     HorizontalAlignment="Right" VerticalAlignment="Center" MaxWidth="420"
+                     TextTrimming="CharacterEllipsis" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===================== Ручки изменения размера ===================== -->
+    <Border Name="ResizeTop" Height="5" VerticalAlignment="Top" Background="Transparent"
+            Cursor="SizeNorthSouth" Tag="North" PointerPressed="ResizeHandle_PointerPressed" />
+    <Border Name="ResizeBottom" Height="5" VerticalAlignment="Bottom" Background="Transparent"
+            Cursor="SizeNorthSouth" Tag="South" PointerPressed="ResizeHandle_PointerPressed" />
+    <Border Name="ResizeLeft" Width="5" HorizontalAlignment="Left" Background="Transparent"
+            Cursor="SizeWestEast" Tag="West" PointerPressed="ResizeHandle_PointerPressed" />
+    <Border Name="ResizeRight" Width="5" HorizontalAlignment="Right" Background="Transparent"
+            Cursor="SizeWestEast" Tag="East" PointerPressed="ResizeHandle_PointerPressed" />
+    <Border Name="ResizeTopLeft" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Top"
+            Background="Transparent" Cursor="TopLeftCorner" Tag="NorthWest" PointerPressed="ResizeHandle_PointerPressed" />
+    <Border Name="ResizeTopRight" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"
+            Background="Transparent" Cursor="TopRightCorner" Tag="NorthEast" PointerPressed="ResizeHandle_PointerPressed" />
+    <Border Name="ResizeBottomLeft" Width="10" Height="10" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+            Background="Transparent" Cursor="BottomLeftCorner" Tag="SouthWest" PointerPressed="ResizeHandle_PointerPressed" />
+    <Border Name="ResizeBottomRight" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            Background="Transparent" Cursor="BottomRightCorner" Tag="SouthEast" PointerPressed="ResizeHandle_PointerPressed" />
+  </Grid>
+</Window>
