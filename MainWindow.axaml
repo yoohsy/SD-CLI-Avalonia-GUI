@@ -46,6 +46,9 @@
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
+          <Button Classes="ghost" Content="ВСЕ ПАРАМЕТРЫ" Click="Advanced_Click"
+                  FontSize="10" Padding="10,5" Margin="0,0,8,0" VerticalAlignment="Center"
+                  ToolTip.Tip="Полный набор параметров sd-cli (169 флагов)" />
           <Button Classes="icon" Click="Minimize_Click" ToolTip.Tip="Свернуть">
             <Path Data="M2,9 L18,9 L18,11 L2,11 Z" Fill="{DynamicResource SecondaryTextBrush}"
                   Stretch="Uniform" Width="13" Height="13" />
@@ -238,6 +241,57 @@
 
               <Border Classes="card" Margin="0,12,0,0">
                 <StackPanel>
+                  <Grid>
+                    <TextBlock Text="СМЕНА ОДЕЖДЫ / ЭМОЦИЙ" Classes="section" />
+                    <TextBlock Text="img2img + маска" Classes="hint" HorizontalAlignment="Right" />
+                  </Grid>
+                  <TextBlock Text="Базовый спрайт берётся из «Исходник (img2img)». Белое в маске — область изменений."
+                             Classes="hint" Margin="0,6,0,0" TextWrapping="Wrap" />
+
+                  <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,8,0,0">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding MaskPath}" Classes="value" FontSize="10"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MaskPath}"
+                                 IsVisible="{Binding MaskPath, Converter={StaticResource NotEmptyToBool}}" />
+                      <TextBlock Text="Маска не выбрана" Foreground="{DynamicResource MutedBrush}"
+                                 FontSize="11"
+                                 IsVisible="{Binding MaskPath, Converter={StaticResource EmptyToBool}}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Выбрать" Classes="ghost"
+                            Command="{Binding BrowseMaskCommand}" FontSize="10" Padding="8,5" />
+                    <Button Grid.Column="2" Content="×" Classes="ghost"
+                            Command="{Binding ClearMaskCommand}" FontSize="12" Padding="8,5" Margin="6,0,0,0" />
+                  </Grid>
+
+                  <Grid ColumnDefinitions="*,*" Margin="0,6,0,0">
+                    <Button Content="Маска тела" Classes="ghost" Command="{Binding CreateBodyMaskCommand}"
+                            FontSize="10" Padding="8,5" Margin="0,0,5,0" HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="1" Content="Маска лица" Classes="ghost"
+                            Command="{Binding CreateFaceMaskCommand}"
+                            FontSize="10" Padding="8,5" Margin="5,0,0,0" HorizontalAlignment="Stretch" />
+                  </Grid>
+
+                  <TextBlock Text="Одежда (теги промпта)" Classes="hint" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding OutfitPrompt}" Height="30" FontSize="11" />
+
+                  <TextBlock Text="Эмоция (теги промпта)" Classes="hint" Margin="0,8,0,4" />
+                  <TextBox Text="{Binding EmotionPrompt}" Height="30" FontSize="11" />
+
+                  <Grid ColumnDefinitions="*,*" Margin="0,10,0,0">
+                    <Button Content="СМЕНИТЬ ОДЕЖДУ" Classes="primary" Command="{Binding ApplyOutfitPresetCommand}"
+                            FontSize="10" Padding="8,7" Margin="0,0,5,0" HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="1" Content="СМЕНИТЬ ЭМОЦИЮ" Classes="ghost"
+                            Command="{Binding ApplyEmotionPresetCommand}"
+                            FontSize="10" Padding="8,7" Margin="5,0,0,0" HorizontalAlignment="Stretch" />
+                  </Grid>
+
+                  <TextBlock Text="Одежда: strength 0.75 · CFG 6.0. Эмоции: strength 0.4 · CFG 5.0. Сид 42."
+                             Classes="hint" Margin="0,8,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+
+              <Border Classes="card" Margin="0,12,0,0">
+                <StackPanel>
                   <TextBlock Text="ПАРАМЕТРЫ" Classes="section" />
                   <Grid Margin="0,12,0,0" ColumnDefinitions="*,*,*"
                         RowDefinitions="18,30,12,18,30,Auto">
@@ -285,6 +339,15 @@
                 </StackPanel>
               </Border>
 
+              <StackPanel Margin="0,12,0,0" IsVisible="{Binding IsGenerating}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding ProgressText}" Classes="hint" FontSize="11" />
+                  <TextBlock Grid.Column="1" Text="{Binding ProgressPercent, StringFormat={}{0:0}%}"
+                             Classes="hint" FontSize="11" />
+                </Grid>
+                <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" Margin="0,5,0,0" />
+              </StackPanel>
+
               <Grid Margin="0,12,0,0" ColumnDefinitions="*,120">
                 <Button Grid.Column="0" Classes="primary" Command="{Binding GenerateCommand}"
                         HorizontalAlignment="Stretch" Height="58" FontSize="14">
@@ -323,7 +386,7 @@
 
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                 IsHitTestVisible="False"
-                                IsVisible="{Binding HasPreview, Converter={StaticResource InverseBool}}">
+                                IsVisible="{Binding ShowPreviewPlaceholder}">
                       <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M8.5,13.5 L11,16.5 L14.5,12 L19,18 H5 L8.5,13.5 Z M8,9 A1.5,1.5 0 1,1 11,9 A1.5,1.5 0 1,1 8,9 Z"
                             Fill="{DynamicResource MutedBrush}" Stretch="Uniform" Width="46" Height="46"
                             HorizontalAlignment="Center" />
@@ -592,6 +655,15 @@
                 </StackPanel>
               </Border>
 
+              <StackPanel Margin="0,12,0,0" IsVisible="{Binding IsGenerating}">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding ProgressText}" Classes="hint" FontSize="11" />
+                  <TextBlock Grid.Column="1" Text="{Binding ProgressPercent, StringFormat={}{0:0}%}"
+                             Classes="hint" FontSize="11" />
+                </Grid>
+                <ProgressBar Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" Margin="0,5,0,0" />
+              </StackPanel>
+
               <Grid Margin="0,12,0,0" ColumnDefinitions="*,120">
                 <Button Grid.Column="0" Classes="primary" Command="{Binding GenerateVideoCommand}"
                         HorizontalAlignment="Stretch" Height="58" FontSize="14">
@@ -630,7 +702,7 @@
 
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
                                 IsHitTestVisible="False"
-                                IsVisible="{Binding HasPreview, Converter={StaticResource InverseBool}}">
+                                IsVisible="{Binding ShowPreviewPlaceholder}">
                       <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M8.5,13.5 L11,16.5 L14.5,12 L19,18 H5 L8.5,13.5 Z M8,9 A1.5,1.5 0 1,1 11,9 A1.5,1.5 0 1,1 8,9 Z"
                             Fill="{DynamicResource MutedBrush}" Stretch="Uniform" Width="46" Height="46"
                             HorizontalAlignment="Center" />

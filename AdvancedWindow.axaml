@@ -1,0 +1,72 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SdCliAvaloniaAmd.AdvancedWindow"
+        Title="Все параметры sd-cli"
+        Width="1180"
+        Height="800"
+        MinWidth="920"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBg}"
+        Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True"
+        KeyDown="Window_KeyDown">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Margin="18">
+
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel>
+        <TextBlock Text="ВСЕ ПАРАМЕТРЫ SD-CLI" FontSize="16" FontWeight="Bold" />
+        <TextBlock Name="SubtitleText"
+                   Text="Полный набор флагов движка. Значения добавляются в конец команды и переопределяют основные настройки."
+                   Classes="hint" Margin="0,4,0,0" />
+        <CheckBox Name="ApplyToggle" Content="Применять дополнительные параметры"
+                  IsChecked="True" FontSize="11" Margin="0,8,0,0" />
+        <TextBlock Text="Если снять галочку, все переопределения ниже игнорируются и работают только значения основной панели."
+                   Classes="hint" Margin="0,2,0,0" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="ОТМЕНА" Classes="ghost" VerticalAlignment="Top"
+              Click="Cancel_Click" Padding="14,7" />
+    </Grid>
+
+    <StackPanel Grid.Row="1" Margin="0,14,0,10">
+      <Grid ColumnDefinitions="*,240,Auto">
+        <TextBox Name="SearchBox" PlaceholderText="Поиск: имя параметра или описание..."
+                 TextChanged="Filter_Changed" Height="34" />
+        <ComboBox Name="GroupBox" Grid.Column="1" Margin="10,0,0,0" Height="34"
+                  SelectionChanged="Filter_Changed" />
+        <TextBlock Name="CountText" Grid.Column="2" Classes="hint" VerticalAlignment="Center"
+                   Margin="12,0,0,0" />
+      </Grid>
+      <WrapPanel Name="PresetPanel" Margin="0,8,0,0" />
+    </StackPanel>
+
+    <Border Grid.Row="2" Background="{DynamicResource DarkPanelBrush}"
+            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="12"
+            Padding="10">
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Name="OptionsPanel" />
+      </ScrollViewer>
+    </Border>
+
+    <Expander Grid.Row="3" Header="ДОПОЛНИТЕЛЬНЫЕ АРГУМЕНТЫ (СВОБОДНЫЙ ВВОД)" Margin="0,10,0,0"
+              HorizontalAlignment="Stretch">
+      <StackPanel Margin="0,6,0,0">
+        <TextBlock Text="Всё, что здесь написано, будет добавлено в командную строку как есть. Кавычки поддерживаются."
+                   Classes="hint" Margin="0,0,0,5" />
+        <TextBox Name="RawBox" AcceptsReturn="True" Height="70" TextWrapping="Wrap"
+                 FontFamily="monospace" />
+      </StackPanel>
+    </Expander>
+
+    <Grid Grid.Row="4" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+      <TextBlock Name="ErrorText" Foreground="{DynamicResource AccentLightBrush}"
+                 FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <Button Content="СБРОСИТЬ И ПРИМЕНИТЬ" Classes="ghost" Click="Reset_Click" Padding="14,8" />
+        <Button Content="СОХРАНИТЬ" Classes="primary" Click="Save_Click" Padding="18,8" Margin="10,0,0,0"
+                IsDefault="True" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

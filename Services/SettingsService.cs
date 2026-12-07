@@ -29,6 +29,9 @@ public sealed class AppSettings
     public double LoraWeight { get; set; } = 0.65;
     public string InitImagePath { get; set; } = "";
     public double InitImageStrength { get; set; } = 0.75;
+    public string MaskPath { get; set; } = "";
+    public string OutfitPrompt { get; set; } = "casual clothes, t-shirt, jeans";
+    public string EmotionPrompt { get; set; } = "smiling, happy";
     public bool UseLora { get; set; }
     public bool RandomSeed { get; set; }
 
@@ -142,6 +145,9 @@ public static class SettingsService
                 case nameof(AppSettings.LoraWeight): settings.LoraWeight = ParseDouble(value, settings.LoraWeight); break;
                 case nameof(AppSettings.InitImagePath): settings.InitImagePath = value; break;
                 case nameof(AppSettings.InitImageStrength): settings.InitImageStrength = ParseDouble(value, settings.InitImageStrength); break;
+                case nameof(AppSettings.MaskPath): settings.MaskPath = value; break;
+                case nameof(AppSettings.OutfitPrompt): settings.OutfitPrompt = DecodeText(value); break;
+                case nameof(AppSettings.EmotionPrompt): settings.EmotionPrompt = DecodeText(value); break;
                 case nameof(AppSettings.UseLora): settings.UseLora = value.Equals("true", StringComparison.OrdinalIgnoreCase); break;
                 case nameof(AppSettings.RandomSeed): settings.RandomSeed = value.Equals("true", StringComparison.OrdinalIgnoreCase); break;
                 case nameof(AppSettings.VideoModelPath): settings.VideoModelPath = value; break;
@@ -201,6 +207,9 @@ public static class SettingsService
             nameof(AppSettings.LoraWeight) + "=" + settings.LoraWeight.ToString(CultureInfo.InvariantCulture),
             nameof(AppSettings.InitImagePath) + "=" + settings.InitImagePath,
             nameof(AppSettings.InitImageStrength) + "=" + settings.InitImageStrength.ToString(CultureInfo.InvariantCulture),
+            nameof(AppSettings.MaskPath) + "=" + settings.MaskPath,
+            nameof(AppSettings.OutfitPrompt) + "=" + EncodeText(settings.OutfitPrompt),
+            nameof(AppSettings.EmotionPrompt) + "=" + EncodeText(settings.EmotionPrompt),
             nameof(AppSettings.UseLora) + "=" + settings.UseLora,
             nameof(AppSettings.RandomSeed) + "=" + settings.RandomSeed,
             nameof(AppSettings.VideoModelPath) + "=" + settings.VideoModelPath,

@@ -26,6 +26,8 @@ public class NumericStepper : TemplatedControl
         AvaloniaProperty.Register<NumericStepper, int>(nameof(Decimals), 0);
 
     private TextBox? _textBox;
+    private Button? _upButton;
+    private Button? _downButton;
     private bool _updatingText;
     private bool _coercing;
 
@@ -73,41 +75,44 @@ public class NumericStepper : TemplatedControl
 
         if (_textBox is not null)
         {
-            _textBox.TextChanged -= TextBox_TextChanged;
             _textBox.LostFocus -= TextBox_LostFocus;
             _textBox.KeyDown -= TextBox_KeyDown;
         }
 
+        if (_upButton is not null)
+            _upButton.Click -= UpButton_Click;
+
+        if (_downButton is not null)
+            _downButton.Click -= DownButton_Click;
+
         _textBox = e.NameScope.Find<TextBox>("PART_TextBox");
         if (_textBox is not null)
         {
-            _textBox.TextChanged += TextBox_TextChanged;
             _textBox.LostFocus += TextBox_LostFocus;
             _textBox.KeyDown += TextBox_KeyDown;
         }
 
-        if (e.NameScope.Find<Button>("PART_Up") is { } up)
-            up.Click += (_, _) => ChangeValue(Step);
+        _upButton = e.NameScope.Find<Button>("PART_Up");
+        if (_upButton is not null)
+            _upButton.Click += UpButton_Click;
 
-        if (e.NameScope.Find<Button>("PART_Down") is { } down)
-            down.Click += (_, _) => ChangeValue(-Step);
+        _downButton = e.NameScope.Find<Button>("PART_Down");
+        if (_downButton is not null)
+            _downButton.Click += DownButton_Click;
 
         UpdateText(force: true);
     }
 
-    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
-    {
-        base.OnPointerWheelChanged(e);
-        if (e.Delta.Y > 0)
-            ChangeValue(Step);
-        else if (e.Delta.Y < 0)
-            ChangeValue(-Step);
-        e.Handled = true;
-    }
+    private void UpButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        => ChangeValue(Step);
+
+    private void DownButton_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        => ChangeValue(-Step);
 
     private void ChangeValue(double delta)
     {
-        Value += delta;
+        var next = Math.Min(Maximum, Math.Max(Minimum, Value + delta));
+        SetCurrentValue(ValueProperty, next);
         UpdateText(force: true);
     }
 
@@ -146,23 +151,29 @@ public class NumericStepper : TemplatedControl
         }
     }
 
-    private void TextBox_TextChanged(object? sender, TextChangedEventArgs e)
-    {
-        if (_updatingText || _textBox is null)
-            return;
-
-        var raw = _textBox.Text?.Trim().Replace(',', '.') ?? "";
-        if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed))
-            Value = parsed;
-    }
-
     private void TextBox_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.Enter)
-            return;
-
-        CommitText();
-        e.Handled = true;
+        switch (e.Key)
+        {
+            case Key.Enter:
+                CommitText();
+                e.Handled = true;
+                break;
+            case Key.Up:
+                CommitText();
+                ChangeValue(Step);
+                e.Handled = true;
+                break;
+            case Key.Down:
+                CommitText();
+                ChangeValue(-Step);
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                UpdateText(force: true);
+                e.Handled = true;
+                break;
+        }
     }
 
     private void TextBox_LostFocus(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => CommitText();
@@ -175,8 +186,7 @@ public class NumericStepper : TemplatedControl
         var raw = _textBox.Text?.Trim().Replace(',', '.') ?? "";
         if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed))
             Value = parsed;
-        else
-            UpdateText(force: true);
+        UpdateText(force: true);
     }
 
     private void UpdateText(bool force = false)

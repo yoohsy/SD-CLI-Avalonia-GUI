@@ -21,6 +21,23 @@ Linux-версия проекта `SD-CLI-WPF-AMD`: то же приложени
 - лог выполнения и кнопка остановки;
 - настройки и история хранятся в `~/.config/sd-cli/`.
 
+## Все параметры sd-cli
+
+Кнопка **ВСЕ ПАРАМЕТРЫ** в шапке открывает отдельное окно со всеми 169 флагами
+движка (список сгенерирован из `sd-cli --help`, commit `3be2378`): сэмплеры и
+планировщики, hires fix, ESRGAN-апскейл, ControlNet / IP-Adapter / PuLID,
+кэширование, бэкенды и память, предпросмотр, видео, ADetailer и остальное.
+
+- поиск по имени/описанию и фильтр по группам;
+- у каждого параметра показано русское описание и подсказка «Ввод: …»;
+- значения сохраняются в `~/.config/sd-cli/advanced.json`;
+- параметры добавляются в конец команды и переопределяют основные настройки;
+- блок «Дополнительные аргументы» принимает любые флаги в свободной форме.
+
+Быстрые пресеты: «Черновик · 8 шагов, 512×512», «Hires fix ×2»,
+«CPU (медленно, стабильно)», «Offload в RAM», «Tiled VAE».
+Сохранить можно кнопкой или сочетанием `Ctrl+Enter`.
+
 ## Требования
 
 - Linux x86_64 с рабочим Vulkan (проверено на AMD RX 5700 XT, RADV);
@@ -106,6 +123,9 @@ dotnet publish SD-CLI-Avalonia-AMD.csproj -c Release -r linux-x64 \
 - `ViewModels/MainViewModel.cs` — логика генерации, история, настройки.
 - `Services/EngineRunner.cs` — запуск `engine/sd-cli` и аргументы CLI.
 - `Services/SettingsService.cs` — `~/.config/sd-cli/settings.ini` и история.
+- `Services/AdvancedSettings.cs` — хранение и сборка дополнительных флагов.
+- `Services/SdCliCatalog.g.cs` — каталог всех параметров (автогенерация из `--help`).
+- `AdvancedWindow.axaml` / `.axaml.cs` — окно всех параметров и пресеты.
 - `MainWindow.axaml` — интерфейс (фото/видео, история, лог).
 - `Themes/DarkTheme.axaml` — тёмная тема.
 - `Controls/NumericStepper.cs` — числовые поля со стрелками.

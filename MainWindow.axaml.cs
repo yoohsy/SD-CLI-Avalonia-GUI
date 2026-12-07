@@ -147,4 +147,29 @@ public partial class MainWindow : Window
         if ((sender as ListBox)?.SelectedItem is GenerationItem item)
             _viewModel.OpenHistoryCommand.Execute(item);
     }
+
+    private async void Advanced_Click(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var window = new AdvancedWindow(_viewModel.Advanced);
+            await window.ShowDialog(this);
+        }
+        catch (Exception ex)
+        {
+            // Окно параметров не должно ронять основное приложение, но ошибку
+            // нужно сохранить, иначе проблему невозможно диагностировать.
+            try
+            {
+                Directory.CreateDirectory(SettingsService.SettingsFolder);
+                File.AppendAllText(
+                    Path.Combine(SettingsService.SettingsFolder, "crash.log"),
+                    $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] AdvancedWindow: {ex}\n\n");
+            }
+            catch
+            {
+                // Логирование не должно ронять приложение.
+            }
+        }
+    }
 }
